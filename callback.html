@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autorización · Nido Hogar Rentabilidad</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css"></head><body>
+<nav><div class="wrap"><b><i>NH</i>Nido Hogar Rentabilidad</b></div></nav>
+<main class="doc" style="margin:auto;text-align:center">
+<h1 id="t" style="font-size:34px">Procesando autorización</h1>
+<p id="m" style="margin:auto">Un momento.</p>
+<p><a class="btn" href="index.html" style="margin-top:20px">Volver al inicio</a></p>
+</main>
+<script>{
+const q=new URLSearchParams(location.search),t=document.getElementById("t"),m=document.getElementById("m");
+if(q.get("code")){t.textContent="Autorización recibida";m.textContent="Mercado Libre confirmó el acceso de solo lectura. Copia el código desde la barra de direcciones en la herramienta local para completar la conexión; el código vence en pocos minutos.";}
+else if(q.get("error")){t.textContent="Autorización cancelada";m.textContent="No se otorgó acceso. Puedes cerrar esta página.";}
+else{t.textContent="Página de retorno OAuth";m.textContent="Esta página recibe la respuesta de Mercado Libre después de autorizar la aplicación.";}
+}</script></body></html>

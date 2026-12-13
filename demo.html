@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo · Nido Hogar Rentabilidad</title>
+<link rel="icon" href="assets/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
+.kpis div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpis small{color:var(--mut);display:block}.kpis b{font:600 28px "Inter Tight",sans-serif}
+.ctrl{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 16px}
+select,input{font:inherit;font-size:16px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.bar span{flex:0 0 42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar em{display:block;height:14px;border-radius:3px;background:var(--brand)}
+.bar em.r{background:var(--bad)}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+</style></head><body>
+<nav><div class="wrap"><b><i>NH</i>Nido Hogar Rentabilidad</b><div><a href="index.html">Inicio</a><a href="demo.html">Demo</a><a href="privacidad.html">Privacidad</a></div></div></nav>
+<main class="wrap" style="padding-top:32px;padding-bottom:56px">
+<h1 style="font-size:clamp(28px,4vw,42px)">Panel de rentabilidad</h1>
+<p>Vista de demostración del panel. Los montos son de ejemplo; en producción se leen de la API de Mercado Libre.</p>
+<div class="ctrl">
+ <select id="per" aria-label="Periodo"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option></select>
+ <select id="can" aria-label="Envío"><option value="">Todos los envíos</option><option>Flex</option><option>Mercado Envíos</option></select>
+ <input id="q" placeholder="Buscar producto" aria-label="Buscar producto">
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="two">
+ <div><h3>Detalle por venta</h3><div class="scroll"><table><thead><tr><th>Fecha</th><th>Producto</th><th>Envío</th><th>Precio</th><th>Comisión</th><th>Envío</th><th>Bonif.</th><th>Costo</th><th>Ganancia</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+ <div><h3>Ganancia por producto</h3><div id="bars" class="card"></div>
+ <h3 style="margin-top:20px">Alertas</h3><div id="al" class="card"></div></div>
+</div>
+<p class="note">Datos de ejemplo para demostración.</p>
+</main>
+<footer><div class="wrap"><div>© 2026 Nido Hogar Peru</div><div><a href="privacidad.html">Privacidad</a><a href="terminos.html">Términos</a></div></div></footer>
+<script>{
+const P={"Consola retro 4K 64GB":[165,.13,60],"Ventilador techo LED 65W":[137.61,.13,62],"Avión control remoto caza":[69,.13,28],"Cuello cervical x3":[89.7,.13,36],"Pack x2 foco ventilador":[99,.13,44],"Ventilador 3 en 1 pedestal":[185.9,.13,98],"Almohada viscoelástica":[59.9,.13,41]};
+const names=Object.keys(P);let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+const S=[];for(let i=0;i<60;i++){const n=names[Math.floor(rnd()*names.length)],[p,c,k]=P[n],flex=rnd()>.35,day=Math.floor(rnd()*30);S.push({d:day,n,flex,p,c:+(p*c).toFixed(2),e:9.6,b:flex?4:0,k})}
+const f=v=>"S/ "+v.toLocaleString("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const $=id=>document.getElementById(id);
+function draw(){const per=+$("per").value,can=$("can").value,q=$("q").value.toLowerCase();
+const L=S.filter(s=>s.d<per&&(!can||(can=="Flex")==s.flex)&&s.n.toLowerCase().includes(q)).map(s=>({...s,g:s.p-s.c-s.e+s.b-s.k})).sort((a,b)=>a.d-b.d);
+const sum=k=>L.reduce((a,s)=>a+s[k],0),G=sum("g"),V=sum("p");
+$("kpis").innerHTML=[["Ventas brutas",f(V)],["Cargos Mercado Libre",f(sum("c")+sum("e")-sum("b"))],["Ganancia neta",f(G)],["Margen neto",V?(G/V*100).toFixed(1)+"%":"0%"]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join("");
+const today=new Date();$("rows").innerHTML=L.map(s=>{const dt=new Date(today);dt.setDate(today.getDate()-s.d);return `<tr><td>${dt.toLocaleDateString("es-PE",{day:"2-digit",month:"2-digit"})}</td><td>${s.n}</td><td>${s.flex?"Flex":"ME"}</td><td>${f(s.p)}</td><td class="neg">-${f(s.c)}</td><td class="neg">-${f(s.e)}</td><td>+${f(s.b)}</td><td class="neg">-${f(s.k)}</td><td class="pos">${f(s.g)}</td></tr>`}).join("")||'<tr><td colspan="9">Sin ventas para este filtro</td></tr>';
+const by={};L.forEach(s=>{by[s.n]=(by[s.n]||0)+s.g});const E=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...E.map(e=>Math.abs(e[1])));
+$("bars").innerHTML=E.map(([n,g])=>`<div class="bar"><span>${n}</span><em class="${g<0?"r":""}" style="width:${Math.abs(g)/mx*50}%"></em>${f(g)}</div>`).join("")||"Sin datos";
+const low=names.map(n=>{const[p,c,k]=P[n],g=p-p*c-9.6-k;return[n,g/p]}).filter(x=>x[1]<.2);
+$("al").innerHTML=low.length?low.map(([n,m])=>`<p style="margin:4px 0"><b>${n}</b>: margen neto ${(m*100).toFixed(0)}%, revisar precio o costo.</p>`).join(""):"<p>Todos los productos superan 20% de margen neto.</p>";}
+["per","can"].forEach(i=>$(i).addEventListener("change",draw));$("q").addEventListener("input",draw);draw();
+}</script></body></html>
