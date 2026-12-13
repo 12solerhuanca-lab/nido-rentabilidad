@@ -45,3 +45,5 @@ footer a{color:#fff;margin-right:18px}
 .note{font-size:13px;color:var(--mut)}
 @media(max-width:860px){.hero .wrap,.grid3,.steps{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.btn{transition:transform .15s}.btn:hover{transform:translateY(-1px)}}
+nav .brand{display:flex;align-items:center;gap:12px;text-decoration:none;opacity:1}
+nav .brand span{font:600 15px "Inter Tight",sans-serif;padding-left:12px;border-left:1px solid rgba(255,255,255,.35);color:#ffe600}
