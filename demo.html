@@ -32,8 +32,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:16px}
 .box h3{margin:0 0 4px}.box .sub{font-size:13px;color:var(--mut);margin:0 0 12px}
 .chart{display:flex;align-items:flex-end;gap:3px;height:190px;border-bottom:1px solid var(--line);padding-top:10px}
-.chart div{flex:1;display:flex;flex-direction:column-reverse;min-width:3px;position:relative}
-.chart i{display:block;background:var(--brand);border-radius:3px 3px 0 0}
+.chart div{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;min-width:3px;position:relative;height:100%}
+.chart i{display:block;flex:1;max-width:22px;background:var(--brand);border-radius:3px 3px 0 0}
 .chart i.g{background:#4cd38a}
 .chart div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#0b0d10;color:#fff;font-size:12px;padding:5px 8px;border-radius:6px;white-space:pre;z-index:2;margin-bottom:4px}
 .axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px}
@@ -42,7 +42,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .rank{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:light-dark(#eceefb,#23264a);font-size:12px;font-weight:600;margin-right:8px}
 .mbar{display:inline-block;width:60px;height:6px;border-radius:3px;background:var(--line);vertical-align:middle;margin-left:6px;overflow:hidden}.mbar i{display:block;height:100%;background:var(--ok)}
 .mix div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
-td small{color:var(--mut)}
+td small{color:var(--mut)}#rows td:nth-child(3),#ventas th:nth-child(3){text-align:left}
 @media(max-width:1000px){.app{grid-template-columns:1fr}aside{display:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.main{padding:20px 16px}}
 </style></head><body>
 <nav><div class="wrap" style="max-width:none"><a href="index.html" class="brand"><img src="assets/logo-white.png" alt="Nido Hogar" height="36"><span>Rentabilidad</span></a><div><a href="index.html">Inicio</a><a href="demo.html">Panel</a><a href="privacidad.html">Privacidad</a></div></div></nav>
@@ -85,7 +85,7 @@ $("rng").textContent=(+a==+b?"Fecha: "+a.toLocaleDateString("es-PE",{weekday:"lo
 $("kpis").innerHTML=[["Ganancia neta",f(G),"Margen "+(M?(G/M*100).toFixed(1):0)+"%",1],["Monto vendido",f(M),fi(O)+" órdenes"],["Unidades vendidas",fi(U),(O?(U/O).toFixed(2):0)+" unid. por orden"],["Ticket promedio",f(O?M/O:0),"Ganancia por orden "+f(O?G/O:0)]].map(([t,v,s,h])=>`<div class="kpi ${h?"hero":""}"><small>${t}</small><b>${v}</b><em>${s}</em></div>`).join("");
 const days=[];for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))days.push(new Date(d));
 const by=days.map(d=>{const x=L.filter(s=>+s.dt==+d);return{d,m:x.reduce((t,s)=>t+s.m,0),g:x.reduce((t,s)=>t+s.g,0),u:x.reduce((t,s)=>t+s.u,0)}}),mx=Math.max(1,...by.map(x=>x.m));
-$("chart").innerHTML=by.map(x=>`<div data-t="${fd(x.d)}\nVendido ${f(x.m)}\nGanancia ${f(x.g)}\n${x.u} unidades"><i style="height:${x.m/mx*170}px"></i><i class="g" style="height:${Math.max(0,x.g)/mx*170}px;margin-top:-${Math.max(0,x.g)/mx*170}px;opacity:.95;width:55%;align-self:center"></i></div>`).join("");
+$("chart").innerHTML=by.map(x=>`<div data-t="${fd(x.d)}\nVendido ${f(x.m)}\nGanancia ${f(x.g)}\n${x.u} unidades"><i style="height:${x.m/mx*170}px"></i><i class="g" style="height:${Math.max(0,x.g)/mx*170}px"></i></div>`).join("");
 $("axis").innerHTML=days.length>1?`<span>${fd(days[0])}</span><span>${fd(days[days.length-1])}</span>`:`<span>${fd(days[0])}</span>`;
 const pr={};L.forEach(s=>{const z=pr[s.n]||(pr[s.n]={u:0,o:0,m:0,c:0,e:0,g:0});z.u+=s.u;z.o++;z.m+=s.m;z.c+=s.c;z.e+=s.e-s.b;z.g+=s.g});
 const tp=Object.entries(pr).sort((x,y)=>y[1].u-x[1].u);
