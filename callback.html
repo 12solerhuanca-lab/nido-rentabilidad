@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<script>if(window.top!==window.self){window.top.location=window.self.location}</script>
 <title>Autorización · Nido Hogar Rentabilidad</title>
-<meta name="robots" content="noindex">
 <link rel="icon" href="assets/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css"></head><body>
@@ -9,11 +12,22 @@
 <main class="doc" style="margin:auto;text-align:center">
 <h1 id="t" style="font-size:34px">Procesando autorización</h1>
 <p id="m" style="margin:auto">Un momento.</p>
+<div id="box" hidden>
+<input id="c" readonly style="width:100%;max-width:520px;margin:18px auto 0;display:block;padding:10px;font:14px monospace;border:1px solid #ccd;border-radius:8px">
+<button id="cp" class="btn" type="button" style="margin-top:12px">Copiar código</button>
+</div>
 <p><a class="btn" href="index.html" style="margin-top:20px">Volver al inicio</a></p>
 </main>
 <script>{
-const q=new URLSearchParams(location.search),t=document.getElementById("t"),m=document.getElementById("m");
-if(q.get("code")){t.textContent="Autorización recibida";m.textContent="Mercado Libre confirmó el acceso de solo lectura. Copia el código desde la barra de direcciones en la herramienta local para completar la conexión; el código vence en pocos minutos.";}
-else if(q.get("error")){t.textContent="Autorización cancelada";m.textContent="No se otorgó acceso. Puedes cerrar esta página.";}
+const q=new URLSearchParams(location.search),t=document.getElementById("t"),m=document.getElementById("m"),code=q.get("code"),st=q.get("state");
+// Borra el código de la barra de direcciones y del historial para que no quede expuesto
+history.replaceState(null,"",location.pathname);
+if(code&&/^[A-Za-z0-9\-_.]{8,200}$/.test(code)){
+ t.textContent="Autorización recibida";
+ m.textContent="Mercado Libre confirmó el acceso de solo lectura. Copia este código en la herramienta local de Nido Hogar. Vence en pocos minutos, sirve una sola vez y no debes compartirlo.";
+ const c=document.getElementById("c");c.value=code;if(st)c.dataset.state=st;
+ document.getElementById("box").hidden=false;
+ document.getElementById("cp").onclick=e=>navigator.clipboard.writeText(c.value).then(()=>{e.target.textContent="Copiado"});
+}else if(q.get("error")||code){t.textContent="Autorización cancelada";m.textContent="No se otorgó acceso o el código no es válido. Puedes cerrar esta página.";}
 else{t.textContent="Página de retorno OAuth";m.textContent="Esta página recibe la respuesta de Mercado Libre después de autorizar la aplicación.";}
 }</script></body></html>
